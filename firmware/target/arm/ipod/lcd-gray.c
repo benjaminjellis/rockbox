@@ -87,6 +87,10 @@ static int pix_offset;
 void lcd_write_data_shifted(const fb_data* p_bytes, int count);
 #endif
 
+#if defined(HAVE_LCD_ENABLE) || defined(HAVE_LCD_SLEEP)
+static bool lcd_on = true;
+#endif
+
 /* wait for LCD with timeout */
 static inline void lcd_wait_write(void)
 {
@@ -245,6 +249,9 @@ void lcd_set_flip(bool yesno)
 #ifdef HAVE_LCD_ENABLE
 void lcd_enable(bool on)
 {
+    if (on == lcd_on)
+        return;
+
     if (on)
     {
         lcd_cmd_and_data(R_START_OSC, 1);               /* start oscillation */
@@ -252,6 +259,9 @@ void lcd_enable(bool on)
         lcd_cmd_and_data(R_POWER_CONTROL, POWER_REG_H); /*clear standby mode */
         lcd_cmd_and_data(R_POWER_CONTROL, POWER_REG_H | 0xc);
                                                    /* enable opamp & booster */
+        lcd_on = true;
+        lcd_update();
+        send_event(LCD_EVENT_ACTIVATION, NULL);
     }
     else
     {
@@ -259,9 +269,29 @@ void lcd_enable(bool on)
                                                /* switch off opamp & booster */
         lcd_cmd_and_data(R_POWER_CONTROL, POWER_REG_H | 0x1);
                                                        /* enter standby mode */
+        lcd_on = false;
     }
 }
 #endif /* HAVE_LCD_ENABLE */
+
+#ifdef HAVE_LCD_SLEEP
+void lcd_awake(void)
+{
+    lcd_enable(true);
+}
+
+void lcd_sleep(void)
+{
+    lcd_enable(false);
+}
+#endif /* HAVE_LCD_SLEEP */
+
+#if defined(HAVE_LCD_ENABLE) || defined(HAVE_LCD_SLEEP)
+bool lcd_active(void)
+{
+    return lcd_on;
+}
+#endif /* HAVE_LCD_ENABLE || HAVE_LCD_SLEEP */
 
 /*** update functions ***/
 

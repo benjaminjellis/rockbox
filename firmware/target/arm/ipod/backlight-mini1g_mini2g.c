@@ -34,14 +34,39 @@
 #include "backlight.h"
 #include "backlight-target.h"
 
-void backlight_hw_on(void)
+#ifdef HAVE_LCD_SLEEP
+void _backlight_hw_enable(bool on)
+{
+    if (on)
+        lcd_awake();
+}
+#else
+void _backlight_hw_enable(bool on)
+{
+    (void)on;
+}
+#endif
+
+void _backlight_led_on(void)
 {
     GPIO_SET_BITWISE(GPIOB_OUTPUT_VAL, 0x08);
 }
 
-void backlight_hw_off(void)
+void _backlight_led_off(void)
 {
     GPIO_CLEAR_BITWISE(GPIOB_OUTPUT_VAL, 0x08);
+}
+
+void backlight_hw_on(void)
+{
+    _backlight_hw_enable(true);
+    _backlight_led_on();
+}
+
+void backlight_hw_off(void)
+{
+    _backlight_led_off();
+    _backlight_hw_enable(false);
 }
 
 bool backlight_hw_init(void)

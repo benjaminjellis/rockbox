@@ -60,12 +60,22 @@ void backlight_hw_brightness(int val);
 bool backlight_hw_init(void);
 void backlight_hw_on(void);
 void backlight_hw_off(void);
+void _backlight_led_on(void);
+void _backlight_led_off(void);
+void _backlight_hw_enable(bool on);
+
+#ifdef HAVE_LCD_SLEEP
+void lcd_awake(void);
+#endif
 
 #ifndef BOOTLOADER
-#define _backlight_on_isr() backlight_hw_on()
-#define _backlight_off_isr() backlight_hw_off()
-#define _backlight_on_normal() backlight_hw_on()
-#define _backlight_off_normal() backlight_hw_off()
+#define _backlight_on_isr() _backlight_led_on()
+#define _backlight_off_isr() _backlight_led_off()
+#define _backlight_on_normal()  do { _backlight_hw_enable(true); \
+                                     _backlight_led_on(); } while(0)
+#define _backlight_off_normal() do { _backlight_led_off(); \
+                                     _backlight_hw_enable(false); } while(0)
+#define _BACKLIGHT_FADE_ENABLE
 #endif
 
 #elif defined(IPOD_1G2G) || defined(IPOD_3G)

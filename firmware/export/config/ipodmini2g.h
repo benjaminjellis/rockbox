@@ -43,6 +43,12 @@
 /* define this if the LCD needs to be shutdown */
 #define HAVE_LCD_SHUTDOWN
 
+/* Allow the LCD controller to be power-managed independently of the lamp. */
+#define HAVE_LCD_ENABLE
+#define HAVE_LCD_SLEEP
+#define HAVE_LCD_SLEEP_SETTING
+#define DEFAULT_LCD_SLEEP_AFTER_BACKLIGHT_OFF 60
+
 /* define this if you have access to the quickscreen */
 #define HAVE_QUICKSCREEN
 
